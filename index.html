@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Formulário de Proposta de Vendas - TS Pisos</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 15px;
+      background: linear-gradient(135deg, #1e3c22 0%, #2d5a31 25%, #3d7540 50%, #4d904f 75%, #5dab5e 100%);
+      background-attachment: fixed;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .container {
+      max-width: 800px;
+      width: 100%;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 
+        0 20px 60px rgba(0, 0, 0, 0.3),
+        0 10px 30px rgba(45, 90, 49, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      transform: translateY(-10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-sizing: border-box;
+    }
+    h2 {
+      text-align: center;
+      color: #1e5128;
+      margin: 20px 0 30px 0;
+      font-size: 24px;
+      font-weight: 700;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+      background: linear-gradient(135deg, #1e5128 0%, #28a745 50%, #40c463 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      padding: 15px;
+      border-radius: 15px;
+      border: 2px solid rgba(40, 167, 69, 0.3);
+      background-color: rgba(248, 249, 250, 0.9);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    h2::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, #1e5128 0%, #28a745 50%, #40c463 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      z-index: 1;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-row {
+      display: flex;
+      gap: 15px;
+    }
+    .form-col {
+      flex: 1;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #555;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid rgba(221, 221, 221, 0.5);
+      border-radius: 10px;
+      font-size: 16px;
+      box-sizing: border-box;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(5px);
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+    input:hover, select:hover, textarea:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #28a745;
+      outline: none;
+      box-shadow: 
+        0 8px 25px rgba(0, 0, 0, 0.1),
+        0 0 0 4px rgba(40, 167, 69, 0.2);
+      transform: translateY(-3px);
+    }
+    #signature-pad {
+      border: 2px solid #28a745;
+      width: 100%;
+      height: 200px;
+      touch-action: none;
+      border-radius: 5px;
+      background: #fafafa;
+    }
+    .signature-info {
+      background: #e8f5e9;
+      padding: 15px;
+      border-radius: 5px;
+      margin: 15px 0;
+      border-left: 4px solid #28a745;
+    }
+    .signature-info p {
+      margin: 0;
+      font-size: 14px;
+      color: #333;
+      line-height: 1.5;
+    }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      transform: translateY(-2px);
+      position: relative;
+      overflow: hidden;
+    }
+    button:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    button:active {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    }
+    .btn-clear {
+      background: linear-gradient(135deg, #495057 0%, #6c757d 50%, #868e96 100%);
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-clear:hover {
+      background: linear-gradient(135deg, #343a40 0%, #495057 50%, #6c757d 100%);
+    }
+    .btn-clear::before {
+      content: '🗑️';
+      margin-right: 8px;
+      font-size: 16px;
+      animation: shake 2s infinite;
+    }
+    .btn-pdf {
+      background: linear-gradient(135deg, #1e5128 0%, #28a745 50%, #40c463 100%);
+      color: white;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+    .btn-pdf:hover {
+      background: linear-gradient(135deg, #155724 0%, #218838 50%, #34a853 100%);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+    .btn-pdf::before {
+      content: '📄';
+      margin-right: 8px;
+      font-size: 18px;
+      animation: bounce 3s infinite;
+    }
+    .btn-pdf::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      animation: shimmer 4s infinite;
+    }
+    .btn-whatsapp {
+      background: linear-gradient(135deg, #128c7e 0%, #25D366 50%, #34e89e 100%);
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+    .btn-whatsapp:hover {
+      background: linear-gradient(135deg, #0f6b5c 0%, #1DA851 50%, #25D366 100%);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+    .btn-whatsapp::before {
+      content: '💬';
+      margin-right: 4px;
+      font-size: 16px;
+      animation: pulse 2s infinite;
+    }
+    .btn-whatsapp::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      animation: shimmer 4s infinite 1s;
+    }
+    .btn-submit {
+      background: linear-gradient(135deg, #1e5128 0%, #28a745 50%, #40c463 100%);
+      color: white;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      font-weight: 600;
+      font-size: 18px;
+      padding: 15px 25px;
+    }
+    .btn-submit:hover {
+      background: linear-gradient(135deg, #155724 0%, #218838 50%, #34a853 100%);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-6px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    }
+    .btn-submit::before {
+      content: '✅';
+      margin-right: 10px;
+      font-size: 20px;
+      animation: glow 3s infinite;
+    }
+    .btn-submit::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      animation: shimmer 4s infinite 2s;
+    }
+    .whatsapp-icon {
+      width: 20px;
+      height: 20px;
+    }
+    .required {
+      color: red;
+    }
+    .info-section {
+      background: rgba(248, 249, 250, 0.9);
+      border: 1px solid rgba(40, 167, 69, 0.3);
+      border-radius: 15px;
+      margin-bottom: 30px;
+      overflow: hidden;
+      box-shadow: 
+        0 15px 35px rgba(0, 0, 0, 0.1),
+        0 8px 20px rgba(40, 167, 69, 0.2);
+      transform: translateY(-8px);
+      transition: all 0.3s ease;
+      animation: float 6s ease-in-out infinite;
+    }
+    .info-section:hover {
+      transform: translateY(-12px);
+      box-shadow: 
+        0 20px 45px rgba(0, 0, 0, 0.15),
+        0 12px 25px rgba(40, 167, 69, 0.3);
+    }
+    .info-header {
+      background: linear-gradient(135deg, #1e5128 0%, #28a745 50%, #40c463 100%);
+      color: white;
+      padding: 15px 20px;
+      margin: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .info-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      animation: shimmer 3s infinite;
+    }
+    .info-header h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+    .info-header h3::before {
+      content: '💡';
+      font-size: 24px;
+      animation: pulse 2s infinite;
+    }
+    .info-content {
+      padding: 20px;
+    }
+    .info-content p {
+      margin: 0 0 15px 0;
+      color: #495057;
+      line-height: 1.6;
+    }
+    .info-content ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .info-content li {
+      margin-bottom: 8px;
+      color: #495057;
+      line-height: 1.5;
+    }
+    .contract-info {
+      background: rgba(248, 249, 250, 0.9);
+      border: 1px solid rgba(40, 167, 69, 0.3);
+      border-radius: 15px;
+      margin-bottom: 25px;
+      overflow: hidden;
+      box-shadow: 
+        0 15px 35px rgba(0, 0, 0, 0.1),
+        0 8px 20px rgba(40, 167, 69, 0.2);
+      transform: translateY(-8px);
+      transition: all 0.3s ease;
+      animation: float 6s ease-in-out infinite 1s;
+    }
+    .contract-info:hover {
+      transform: translateY(-12px);
+      box-shadow: 
+        0 20px 45px rgba(0, 0, 0, 0.15),
+        0 12px 25px rgba(40, 167, 69, 0.3);
+    }
+    .contract-header {
+      background: linear-gradient(135deg, #1e5128 0%, #28a745 50%, #40c463 100%);
+      color: white;
+      padding: 15px 20px;
+      margin: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .contract-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      animation: shimmer 3s infinite 0.5s;
+    }
+    .contract-header h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+    .contract-header h3::before {
+      content: '📝';
+      font-size: 20px;
+      animation: bounce 2s infinite;
+    }
+    .contract-content {
+      padding: 20px;
+    }
+    .contract-content p {
+      margin: 0 0 10px 0;
+      color: #495057;
+      line-height: 1.6;
+    }
+    .contract-content textarea {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      border: 2px solid #28a745;
+      border-radius: 10px;
+      padding: 12px;
+      box-sizing: border-box;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(5px);
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+    .contract-content textarea:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+    .contract-content textarea:focus {
+      border-color: #28a745;
+      outline: none;
+      background: white;
+      box-shadow: 
+        0 8px 25px rgba(0, 0, 0, 0.1),
+        0 0 0 4px rgba(40, 167, 69, 0.2);
+      transform: translateY(-3px);
+    }
+    .contract-content small {
+      color: #6c757d;
+      font-style: italic;
+    }
+    
+    /* Estilos para banner da empresa - Desktop */
+    .company-banner {
+      text-align: center;
+      margin: -20px -20px 15px -20px;
+      background: transparent;
+      overflow: hidden;
+      position: relative;
+      padding: 0;
+      height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    /* Banner Mobile */
+    .mobile-banner {
+      display: none;
+      text-align: center;
+      margin: -15px -15px 20px -15px;
+      background: transparent;
+      overflow: hidden;
+      position: relative;
+      padding: 0;
+      height: 200px;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .mobile-banner::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      animation: shimmer 4s infinite;
+    }
+    
+    .mobile-banner-img {
+      width: 100%;
+      height: 200px;
+      display: block;
+      object-fit: cover;
+      position: relative;
+      z-index: 1;
+    }
+    .company-banner::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      animation: shimmer 4s infinite;
+    }
+    .banner-img {
+      width: 100%;
+      height: 300px;
+      display: block;
+      object-fit: cover;
+      position: relative;
+      z-index: 1;
+    }
+    
+    /* Estilos para seção de fotos */
+    .photo-section {
+      background: rgba(248, 249, 250, 0.9);
+      border: 1px solid rgba(40, 167, 69, 0.3);
+      border-radius: 15px;
+      margin-bottom: 25px;
+      overflow: hidden;
+      box-shadow: 
+        0 15px 35px rgba(0, 0, 0, 0.1),
+        0 8px 20px rgba(40, 167, 69, 0.2);
+      transform: translateY(-8px);
+      transition: all 0.3s ease;
+      animation: float 6s ease-in-out infinite 2s;
+    }
+    .photo-section:hover {
+      transform: translateY(-12px);
+      box-shadow: 
+        0 20px 45px rgba(0, 0, 0, 0.15),
+        0 12px 25px rgba(40, 167, 69, 0.3);
+    }
+    .photo-header {
+      background: linear-gradient(135deg, #1e5128 0%, #28a745 50%, #40c463 100%);
+      color: white;
+      padding: 15px 20px;
+      margin: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .photo-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      animation: shimmer 3s infinite 1s;
+    }
+    .photo-header h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+    .photo-header h3::before {
+      content: '📂';
+      font-size: 20px;
+      animation: bounce 2s infinite;
+    }
+    .photo-content {
+      padding: 20px;
+    }
+    .photo-content p {
+      margin: 0 0 10px 0;
+      color: #495057;
+      line-height: 1.6;
+    }
+    .photo-controls {
+      display: flex;
+      gap: 10px;
+      margin: 15px 0;
+      flex-wrap: wrap;
+    }
+    .btn-camera, .btn-gallery {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 5px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      flex: 1;
+      min-width: 140px;
+    }
+    .btn-camera {
+      background-color: #28a745;
+      color: white;
+    }
+    .btn-camera:hover {
+      background-color: #218838;
+    }
+    .btn-gallery {
+      background-color: #6f42c1;
+      color: white;
+    }
+    .btn-gallery:hover {
+      background-color: #5a32a3;
+    }
+    .preview-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 15px;
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      padding: 10px;
+      background: #fafafa;
+    }
+    .preview-item {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      background: white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .preview-item img {
+      width: 100%;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 5px;
+    }
+    .remove-photo {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 25px;
+      height: 25px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .remove-photo:hover {
+      background: #c82333;
+    }
+    .photo-count {
+      font-size: 12px;
+      color: #6c757d;
+      margin-top: 10px;
+      text-align: center;
+      font-style: italic;
+    }
+    .preview-container:empty::before {
+      content: "📷 Nenhuma foto capturada ainda (máx. 4 fotos - 300x300px)";
+      display: block;
+      text-align: center;
+      color: #6c757d;
+      font-style: italic;
+      padding: 20px;
+      grid-column: 1 / -1;
+    }
+    
+    /* Estilos para modal da webcam */
+    .webcam-modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.8);
+      overflow: auto;
+    }
+    .webcam-modal.show {
+      display: block;
+    }
+    .webcam-content {
+      position: relative;
+      margin: 5% auto;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      max-width: 600px;
+      width: 90%;
+      text-align: center;
+    }
+    .webcam-close {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 28px;
+      font-weight: bold;
+      color: #aaa;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+    .webcam-close:hover {
+      color: #000;
+    }
+    #webcam-video {
+      width: 100%;
+      max-width: 480px;
+      height: 360px;
+      background: #000;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+    #webcam-canvas {
+      display: none;
+      width: 100%;
+      max-width: 480px;
+      height: 360px;
+      border-radius: 8px;
+    }
+    .webcam-controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+    .btn-webcam {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 5px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      min-width: 120px;
+    }
+    .btn-capture {
+      background-color: #28a745;
+      color: white;
+    }
+    .btn-capture:hover {
+      background-color: #218838;
+    }
+    .btn-retake {
+      background-color: #ffc107;
+      color: #212529;
+    }
+    .btn-retake:hover {
+      background-color: #e0a800;
+    }
+    .btn-save-photo {
+      background-color: #007bff;
+      color: white;
+    }
+    .btn-save-photo:hover {
+      background-color: #0056b3;
+    }
+    .btn-cancel-webcam {
+      background-color: #6c757d;
+      color: white;
+    }
+    .btn-cancel-webcam:hover {
+      background-color: #545b62;
+    }
+    .webcam-status {
+      margin: 10px 0;
+      font-size: 14px;
+      color: #666;
+    }
+    
+    /* Animações */
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(-8px);
+      }
+      50% {
+        transform: translateY(-15px);
+      }
+    }
+    
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.1);
+        opacity: 0.8;
+      }
+    }
+    
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+      }
+      40% {
+        transform: translateY(-5px);
+      }
+      60% {
+        transform: translateY(-3px);
+      }
+    }
+    
+    @keyframes rotate {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+    
+    @keyframes shimmer {
+      0% {
+        left: -100%;
+      }
+      100% {
+        left: 100%;
+      }
+    }
+    
+    @keyframes shake {
+      0%, 100% {
+        transform: translateX(0);
+      }
+      25% {
+        transform: translateX(-2px);
+      }
+      75% {
+        transform: translateX(2px);
+      }
+    }
+    
+    @keyframes glow {
+      0%, 100% {
+        text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        transform: scale(1);
+      }
+      50% {
+        text-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+        transform: scale(1.1);
+      }
+    }
+    
+    /* Responsividade */
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+        align-items: flex-start;
+        justify-content: center;
+      }
+      .container {
+        padding: 15px;
+        margin: 0;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        border-radius: 15px;
+      }
+      .company-banner {
+        display: none;
+      }
+      .banner-img {
+        display: none;
+      }
+      .mobile-banner {
+        display: flex;
+      }
+      h2 {
+        font-size: 20px;
+        margin: 15px 0 25px 0;
+        padding: 12px;
+        line-height: 1.3;
+      }
+      .info-header {
+        padding: 12px 15px;
+      }
+      .info-header h3 {
+        font-size: 16px;
+      }
+      .info-content {
+        padding: 15px;
+      }
+      .contract-header {
+        padding: 12px 15px;
+      }
+      .contract-header h3 {
+        font-size: 14px;
+      }
+      .contract-content {
+        padding: 15px;
+      }
+      .photo-header {
+        padding: 12px 15px;
+      }
+      .photo-header h3 {
+        font-size: 14px;
+      }
+      .photo-content {
+        padding: 15px;
+      }
+      .photo-controls {
+        flex-direction: column;
+      }
+      .btn-camera, .btn-gallery {
+        min-width: 100%;
+      }
+      .preview-container {
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      }
+      .webcam-content {
+        margin: 2% auto;
+        width: 95%;
+        padding: 15px;
+      }
+      #webcam-video, #webcam-canvas {
+        height: 240px;
+      }
+      .webcam-controls {
+        flex-direction: column;
+        align-items: center;
+      }
+      .btn-webcam {
+        width: 100%;
+        margin-bottom: 8px;
+      }
+      .form-row {
+        flex-direction: column;
+        gap: 0;
+      }
+      .buttons {
+        flex-direction: column;
+      }
+      button {
+        width: 100%;
+        margin-bottom: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Banner da Empresa - Desktop -->
+    <div class="company-banner">
+      <img src="assets/IJ6EofvGHGFmBcl5RF9X2.png" alt="TS Pisos - Proposta de Vendas - TS Pisos Vinílicos e Laminados" class="banner-img">
+    </div>
+    
+    <!-- Banner Mobile -->
+    <div class="mobile-banner">
+      <img src="assets/MajVzrjHiHMf0fBGNVGK8.png" alt="TS Pisos - Proposta de vendas e instalação - TS Pisos Vinílicos e Laminados" class="mobile-banner-img">
+    </div>
+    
+    <h2>📋 Formulário de Proposta de Vendas TS Pisos Vinílicos e Laminados</h2>
+
+    <div class="info-section">
+      <div class="info-header">
+        <h3>💡 Informações Importantes</h3>
+      </div>
+      <div class="info-content">
+        <p>Este formulário é destinado à proposta de vendas e instalação de pisos vinílicos e laminados. Todos os dados fornecidos serão utilizados exclusivamente para elaboração da proposta comercial.</p>
+        <ul>
+          <li>✅ Preencha todos os campos obrigatórios</li>
+          <li>✅ Dados devem ser verídicos e atualizados</li>
+          <li>✅ Assinatura digital é obrigatória para confirmação dos dados</li>
+          <li>✅ Documentação adicional pode ser solicitada</li>
+        </ul>
+      </div>
+    </div>
+
+    <form id="creditForm">
+      <div class="form-row">
+        <div class="form-col">
+          <label>Nome Completo <span class="required">*</span></label>
+          <input type="text" name="nome" required />
+        </div>
+        <div class="form-col">
+          <label>Cidade <span class="required">*</span></label>
+          <input type="text" name="cidade" required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-col">
+          <label>Estado <span class="required">*</span></label>
+          <select name="estado" required>
+            <option value="">Selecione o estado</option>
+            <option value="AC">Acre</option>
+            <option value="AL">Alagoas</option>
+            <option value="AP">Amapá</option>
+            <option value="AM">Amazonas</option>
+            <option value="BA">Bahia</option>
+            <option value="CE">Ceará</option>
+            <option value="DF">Distrito Federal</option>
+            <option value="ES">Espírito Santo</option>
+            <option value="GO">Goiás</option>
+            <option value="MA">Maranhão</option>
+            <option value="MT">Mato Grosso</option>
+            <option value="MS">Mato Grosso do Sul</option>
+            <option value="MG">Minas Gerais</option>
+            <option value="PA">Pará</option>
+            <option value="PB">Paraíba</option>
+            <option value="PR">Paraná</option>
+            <option value="PE">Pernambuco</option>
+            <option value="PI">Piauí</option>
+            <option value="RJ">Rio de Janeiro</option>
+            <option value="RN">Rio Grande do Norte</option>
+            <option value="RS">Rio Grande do Sul</option>
+            <option value="RO">Rondônia</option>
+            <option value="RR">Roraima</option>
+            <option value="SC">Santa Catarina</option>
+            <option value="SP">São Paulo</option>
+            <option value="SE">Sergipe</option>
+            <option value="TO">Tocantins</option>
+          </select>
+        </div>
+        <div class="form-col">
+          <label>Data da Proposta <span class="required">*</span></label>
+          <input type="date" name="data_proposta" required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-col">
+          <label>Tipo do Imóvel <span class="required">*</span></label>
+          <select name="tipo_imovel" required>
+            <option value="">Selecione o tipo</option>
+            <option value="Casa">Casa</option>
+            <option value="Apartamento">Apartamento</option>
+            <option value="Casa no Campo">Casa no Campo</option>
+            <option value="Galpão">Galpão</option>
+            <option value="Escritório">Escritório</option>
+            <option value="Loja">Loja</option>
+            <option value="Restaurante">Restaurante</option>
+            <option value="Clínica">Clínica</option>
+            <option value="Outro">Outro</option>
+          </select>
+        </div>
+        <div class="form-col">
+          <label>Medidas em Metros Quadrados (m²) <span class="required">*</span></label>
+          <input type="text" name="medidas" placeholder="Ex: 50m² ou 15x10m" required />
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 40px;">
+        <div class="contract-info">
+          <div class="contract-header">
+            <h3>Observações Importantes</h3>
+          </div>
+          <div class="contract-content">
+            <p><strong>Adicione informações importantes sobre o projeto:</strong></p>
+            <textarea 
+              name="observacoes_importantes" 
+              placeholder="Descreva detalhes específicos do projeto: tipo de piso desejado, padrão de instalação, condições especiais do ambiente, prazo desejado, orçamento estimado, ou outras informações relevantes..."
+              rows="6"
+            ></textarea>
+            <p><small>💡 <em>Estas informações ajudarão na elaboração de uma proposta mais precisa e personalizada.</em></small></p>
+          </div>
+        </div>
+
+        <div class="photo-section">
+          <div class="photo-header">
+            <h3>Documentos Adicionais</h3>
+          </div>
+          <div class="photo-content">
+            <p><strong>Tire fotos do ambiente e documentos:</strong></p>
+            <p><small>Fotos do local, plantas baixas, referências de pisos, ou outros documentos relevantes. (Máximo 4 fotos - 300x300px cada)</small></p>
+            
+            <div class="photo-controls">
+              <input type="file" id="camera-input" accept="image/*" capture="environment" multiple style="display: none;">
+              <button type="button" onclick="abrirCamera()" class="btn-camera">
+                📱 Câmera Mobile
+              </button>
+              <button type="button" onclick="abrirWebcam()" class="btn-camera">
+                🎥 Webcam Desktop
+              </button>
+              <button type="button" onclick="selecionarArquivos()" class="btn-gallery">
+                🖼️ Galeria
+              </button>
+            </div>
+            
+            <div id="preview-container" class="preview-container"></div>
+            <p id="photo-count" class="photo-count"></p>
+          </div>
+        </div>
+
+        <!-- Modal da Webcam -->
+        <div id="webcam-modal" class="webcam-modal">
+          <div class="webcam-content">
+            <button class="webcam-close" onclick="fecharWebcam()">&times;</button>
+            <h3>📹 Capturar Foto via Webcam</h3>
+            
+            <div class="webcam-status" id="webcam-status">
+              Inicializando câmera...
+            </div>
+            
+            <video id="webcam-video" autoplay muted playsinline></video>
+            <canvas id="webcam-canvas"></canvas>
+            
+            <div class="webcam-controls">
+              <button type="button" id="btn-capture" onclick="capturarFoto()" class="btn-webcam btn-capture">
+                📸 Capturar Foto
+              </button>
+              <button type="button" id="btn-retake" onclick="refazerFoto()" class="btn-webcam btn-retake" style="display: none;">
+                🔄 Refazer
+              </button>
+              <button type="button" id="btn-save" onclick="salvarFotoCapturada()" class="btn-webcam btn-save-photo" style="display: none;">
+                ✅ Salvar Foto
+              </button>
+              <button type="button" onclick="fecharWebcam()" class="btn-webcam btn-cancel-webcam">
+                ❌ Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="signature-info">
+          <p><strong>📝 Declaração:</strong></p>
+          <p>"Declaro que os dados fornecidos são verdadeiros e autorizo a TS Pisos a elaborar uma proposta comercial baseada nas informações acima. Confirmo minha assinatura digital para validação dos dados."</p>
+        </div>
+        
+        <label>Assinatura Digital <span class="required">*</span></label>
+        <canvas id="signature-pad"></canvas>
+      </div>
+
+      <input type="hidden" name="assinatura" id="assinatura" />
+
+      <div class="buttons">
+        <button type="button" onclick="limparAssinatura()" class="btn-clear">
+          Limpar Assinatura
+        </button>
+        <button type="button" onclick="salvarPDF()" class="btn-pdf">
+          Salvar PDF
+        </button>
+        <button type="button" onclick="compartilharWhatsApp()" class="btn-whatsapp">
+          <svg class="whatsapp-icon" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"/>
+          </svg>
+          Compartilhar WhatsApp
+        </button>
+        <button type="submit" class="btn-submit">
+          Enviar Proposta
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('signature-pad');
+    const ctx = canvas.getContext('2d');
+    let desenhando = false;
+
+    // Configura o canvas
+    function redimensionarCanvas() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+      ctx.strokeStyle = '#28a745';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+    }
+
+    window.addEventListener("resize", redimensionarCanvas);
+    redimensionarCanvas();
+
+    function começarDesenho(e) {
+      e.preventDefault();
+      desenhando = true;
+      ctx.beginPath();
+      const pos = getPos(e);
+      ctx.moveTo(pos.x, pos.y);
+    }
+
+    function desenhar(e) {
+      e.preventDefault();
+      if (!desenhando) return;
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function pararDesenho(e) {
+      e.preventDefault();
+      desenhando = false;
+    }
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      if (e.touches && e.touches.length > 0) {
+        return {
+          x: e.touches[0].clientX - rect.left,
+          y: e.touches[0].clientY - rect.top
+        };
+      } else {
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top
+        };
+      }
+    }
+
+    // Eventos do canvas
+    canvas.addEventListener('mousedown', começarDesenho);
+    canvas.addEventListener('mousemove', desenhar);
+    canvas.addEventListener('mouseup', pararDesenho);
+    canvas.addEventListener('mouseout', pararDesenho);
+
+    canvas.addEventListener('touchstart', começarDesenho);
+    canvas.addEventListener('touchmove', desenhar);
+    canvas.addEventListener('touchend', pararDesenho);
+
+    function limparAssinatura() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function validarFormulario() {
+      const form = document.getElementById('creditForm');
+      const formData = new FormData(form);
+      
+      // Verifica campos obrigatórios
+      const camposObrigatorios = ['nome', 'cidade', 'estado', 'data_proposta', 'tipo_imovel', 'medidas'];
+      
+      for (let campo of camposObrigatorios) {
+        if (!formData.get(campo)) {
+          alert(`Por favor, preencha o campo: ${campo.replace('_', ' ')}`);
+          return false;
+        }
+      }
+      
+      // Verifica assinatura
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const pixels = imageData.data;
+      let assinaturaExiste = false;
+      
+      for (let i = 3; i < pixels.length; i += 4) {
+        if (pixels[i] > 0) {
+          assinaturaExiste = true;
+          break;
+        }
+      }
+      
+      if (!assinaturaExiste) {
+        alert('Por favor, faça sua assinatura antes de continuar.');
+        return false;
+      }
+      
+      return true;
+    }
+
+    // Função global para limpar e corrigir texto com caracteres especiais
+    function limparTexto(texto) {
+      if (!texto) return '';
+      
+      return texto
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\w\s\-\.,\(\)\[\]\{\}\/\\\|\+\=\@\#\$\%\^\&\*\!\?\:\;\"\'\`\~]/g, '')
+        .replace(/Ã§/g, 'c')
+        .replace(/Ã¡/g, 'a')
+        .replace(/Ã¢/g, 'a')
+        .replace(/Ã£/g, 'a')
+        .replace(/Ã©/g, 'e')
+        .replace(/Ãª/g, 'e')
+        .replace(/Ã­/g, 'i')
+        .replace(/Ã³/g, 'o')
+        .replace(/Ã´/g, 'o')
+        .replace(/Ãµ/g, 'o')
+        .replace(/Ãº/g, 'u')
+        .replace(/Ã¼/g, 'u')
+        .replace(/Ã‡/g, 'C')
+        .replace(/Ø/g, 'O')
+        .replace(/=ÜÊ/g, '')
+        .replace(/Ø=/g, '')
+        .replace(/ÜÊ/g, '')
+        .trim();
+    }
+
+    function obterDadosFormulario() {
+      const form = document.getElementById('creditForm');
+      const formData = new FormData(form);
+      
+      const textareaObs = document.querySelector('textarea[name="observacoes_importantes"]');
+      const observacoesImportantes = textareaObs ? textareaObs.value : '';
+      
+      return {
+        nome: formData.get('nome') || '',
+        cidade: formData.get('cidade') || '',
+        estado: formData.get('estado') || '',
+        data_proposta: formData.get('data_proposta') || '',
+        tipo_imovel: formData.get('tipo_imovel') || '',
+        medidas: formData.get('medidas') || '',
+        observacoes_importantes: observacoesImportantes || formData.get('observacoes_importantes') || '',
+        fotos: obterFotosParaPDF()
+      };
+    }
+
+    function gerarPDF(dados) {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      
+      const margemEsquerda = 20;
+      const margemDireita = 190;
+      const larguraUtil = margemDireita - margemEsquerda;
+      const alturaMaxima = 280;
+      const espacoAssinatura = 80;
+      let y = 25;
+      
+      function verificarNovaPagina(espacoNecessario) {
+        if (y + espacoNecessario > alturaMaxima) {
+          pdf.addPage();
+          y = 25;
+          return true;
+        }
+        return false;
+      }
+      
+      function adicionarTexto(texto, tamanhoFonte, cor, espacamento, isTitulo = false) {
+        pdf.setFontSize(tamanhoFonte);
+        if (cor) pdf.setTextColor(...cor);
+        
+        const textoLimpo = limparTexto(texto);
+        const linhas = pdf.splitTextToSize(textoLimpo, larguraUtil);
+        const espacoNecessario = linhas.length * espacamento + (isTitulo ? 10 : 5);
+        
+        verificarNovaPagina(espacoNecessario);
+        
+        if (isTitulo) {
+          y += 10;
+        }
+        
+        linhas.forEach((linha, index) => {
+          const linhaLimpa = limparTexto(linha);
+          pdf.text(linhaLimpa, margemEsquerda, y + (index * espacamento));
+        });
+        
+        y += linhas.length * espacamento + 5;
+        return linhas.length;
+      }
+      
+      // CABEÇALHO
+      adicionarTexto('PROPOSTA DE VENDAS - TS PISOS VINILICOS E LAMINADOS', 16, [40, 167, 69], 8, true);
+      
+      const dataAtual = new Date().toLocaleString('pt-BR');
+      adicionarTexto(`Gerado em: ${dataAtual}`, 10, [100, 100, 100], 5);
+      
+      y += 10;
+      
+      // DADOS DO CLIENTE
+      adicionarTexto('DADOS DO CLIENTE:', 14, [40, 167, 69], 7, true);
+      adicionarTexto(`Nome: ${dados.nome || 'Não informado'}`, 11, [0, 0, 0], 6);
+      adicionarTexto(`Cidade: ${dados.cidade || 'Não informado'}`, 11, [0, 0, 0], 6);
+      adicionarTexto(`Estado: ${dados.estado || 'Não informado'}`, 11, [0, 0, 0], 6);
+      
+      // Formatação da data
+      let dataFormatada = 'Não informado';
+      if (dados.data_proposta) {
+        try {
+          dataFormatada = new Date(dados.data_proposta + 'T00:00:00').toLocaleDateString('pt-BR');
+        } catch (e) {
+          dataFormatada = dados.data_proposta;
+        }
+      }
+      adicionarTexto(`Data da Proposta: ${dataFormatada}`, 11, [0, 0, 0], 6);
+      
+      y += 10;
+      
+      // DADOS DO PROJETO
+      adicionarTexto('DADOS DO PROJETO:', 14, [40, 167, 69], 7, true);
+      adicionarTexto(`Tipo do Imovel: ${dados.tipo_imovel || 'Não informado'}`, 11, [0, 0, 0], 6);
+      adicionarTexto(`Medidas: ${dados.medidas || 'Não informado'}`, 11, [0, 0, 0], 6);
+      
+      y += 15;
+      
+      // OBSERVAÇÕES IMPORTANTES
+      if (dados.observacoes_importantes && dados.observacoes_importantes.trim()) {
+        adicionarTexto('OBSERVACOES IMPORTANTES:', 14, [255, 193, 7], 7, true);
+        const textoObs = dados.observacoes_importantes.trim();
+        adicionarTexto(textoObs, 10, [0, 0, 0], 5);
+        y += 10;
+      }
+      
+      // FOTOS/DOCUMENTOS ANEXADOS
+      if (dados.fotos && dados.fotos.length > 0) {
+        verificarNovaPagina(60);
+        
+        adicionarTexto('DOCUMENTOS ANEXADOS:', 14, [0, 123, 255], 7, true);
+        adicionarTexto(`Total de ${dados.fotos.length} documento(s) anexado(s):`, 10, [0, 0, 0], 5);
+        
+        dados.fotos.forEach((foto, index) => {
+          verificarNovaPagina(120);
+          
+          try {
+            adicionarTexto(`${index + 1}. ${foto.nome}`, 9, [0, 0, 0], 4);
+            
+            const larguraFoto = 80;
+            const alturaFoto = 60;
+            
+            pdf.addImage(foto.data, 'JPEG', margemEsquerda, y, larguraFoto, alturaFoto);
+            y += alturaFoto + 10;
+            
+          } catch (error) {
+            console.log(`Erro ao adicionar foto ${index + 1}:`, error);
+            adicionarTexto(`[Erro ao carregar foto: ${foto.nome}]`, 8, [255, 0, 0], 4);
+          }
+        });
+        
+        y += 10;
+      }
+      
+      // DECLARAÇÃO
+      verificarNovaPagina(espacoAssinatura + 40);
+      
+      adicionarTexto('DECLARACAO:', 12, [40, 167, 69], 7, true);
+      
+      const declaracao = 'Declaro que os dados fornecidos sao verdadeiros e autorizo a TS Pisos a elaborar uma proposta comercial baseada nas informacoes acima. Confirmo minha assinatura digital para validacao dos dados.';
+      adicionarTexto(declaracao, 10, [0, 0, 0], 5);
+      
+      y += 15;
+      
+      // ASSINATURA DIGITAL
+      verificarNovaPagina(espacoAssinatura);
+      
+      adicionarTexto('ASSINATURA DIGITAL:', 12, [40, 167, 69], 7, true);
+      
+      const imagemAssinatura = canvas.toDataURL('image/png', 1.0);
+      pdf.addImage(imagemAssinatura, 'PNG', margemEsquerda, y, 150, 35);
+      y += 40;
+      
+      pdf.line(margemEsquerda, y, margemEsquerda + 150, y);
+      y += 8;
+      
+      pdf.setFontSize(10);
+      pdf.setTextColor(0, 0, 0);
+      const nomeCliente = limparTexto(dados.nome || 'Cliente');
+      pdf.text(`${nomeCliente} - Assinatura Digital`, margemEsquerda, y);
+      y += 6;
+      
+      pdf.setFontSize(8);
+      const dataLimpa = limparTexto(dataAtual);
+      pdf.text(`Assinado digitalmente em ${dataLimpa}`, margemEsquerda, y);
+      
+      // Numeração das páginas
+      const totalPaginas = pdf.internal.getNumberOfPages();
+      if (totalPaginas > 1) {
+        for (let i = 1; i <= totalPaginas; i++) {
+          pdf.setPage(i);
+          pdf.setFontSize(8);
+          pdf.setTextColor(128, 128, 128);
+          pdf.text(`Pagina ${i} de ${totalPaginas}`, margemDireita - 30, alturaMaxima + 5);
+        }
+      }
+      
+      return pdf;
+    }
+
+    function salvarPDF() {
+      if (!validarFormulario()) return;
+      
+      const dados = obterDadosFormulario();
+      const pdf = gerarPDF(dados);
+      
+      const nomeArquivo = `proposta_ts_pisos_${limparTexto(dados.nome || 'cliente').replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
+      pdf.save(nomeArquivo);
+      
+      alert('PDF gerado e baixado com sucesso!\n\nProposta completa com:\n• Dados do cliente\n• Informações do projeto\n• Observações importantes\n• Assinatura digital');
+    }
+
+    function compartilharWhatsApp() {
+      if (!validarFormulario()) return;
+      
+      const dados = obterDadosFormulario();
+      const pdf = gerarPDF(dados);
+      
+      const pdfBlob = pdf.output('blob');
+      const nomeArquivo = `proposta_ts_pisos_${dados.nome.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
+      
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [new File([pdfBlob], nomeArquivo, { type: 'application/pdf' })] })) {
+        const file = new File([pdfBlob], nomeArquivo, { type: 'application/pdf' });
+        
+        navigator.share({
+          title: 'Proposta TS Pisos - Formulário Assinado',
+          text: `Proposta de vendas para ${dados.nome}`,
+          files: [file]
+        }).then(() => {
+          console.log('PDF compartilhado com sucesso!');
+        }).catch((error) => {
+          console.error('Erro ao compartilhar:', error);
+          compartilharWhatsAppWeb(dados);
+        });
+      } else {
+        pdf.save(nomeArquivo);
+        compartilharWhatsAppWeb(dados);
+      }
+    }
+
+    function compartilharWhatsAppWeb(dados) {
+      let dataFormatada = 'Não informado';
+      if (dados.data_proposta) {
+        try {
+          dataFormatada = new Date(dados.data_proposta + 'T00:00:00').toLocaleDateString('pt-BR');
+        } catch (e) {
+          dataFormatada = dados.data_proposta;
+        }
+      }
+
+      const textoMensagem = `🏠 *PROPOSTA DE VENDAS - TS PISOS*
+
+👤 *Cliente:* ${dados.nome || 'Não informado'}
+📍 *Localização:* ${dados.cidade || 'Não informado'}/${dados.estado || 'Não informado'}
+📅 *Data da Proposta:* ${dataFormatada}
+
+🏢 *Projeto:*
+• Tipo: ${dados.tipo_imovel || 'Não informado'}
+• Medidas: ${dados.medidas || 'Não informado'}
+${dados.observacoes_importantes && dados.observacoes_importantes.trim() ? `\n📋 *Observações:*\n${dados.observacoes_importantes.substring(0, 300)}${dados.observacoes_importantes.length > 300 ? '...' : ''}` : ''}
+${dados.fotos && dados.fotos.length > 0 ? `\n📷 *Documentos Anexados:* ${dados.fotos.length} foto(s)` : ''}
+
+✅ *PROPOSTA ASSINADA DIGITALMENTE*
+📋 *Cliente confirmou dados para elaboração da proposta*
+
+📎 *PDF anexo com assinatura digital*
+⏰ *Gerado em:* ${new Date().toLocaleString('pt-BR')}
+
+🏠 *TS Pisos Vinílicos e Laminados*`;
+
+      const mensagemCodificada = encodeURIComponent(textoMensagem);
+      const urlWhatsApp = `https://wa.me/?text=${mensagemCodificada}`;
+      
+      window.open(urlWhatsApp, '_blank');
+      alert('✅ PDF da proposta baixado!\n📱 WhatsApp aberto - anexe o arquivo PDF à conversa.\n\n📋 Proposta inclui:\n• Dados do cliente\n• Informações do projeto\n• Observações importantes\n• Assinatura digital');
+    }
+
+    // Array para armazenar as fotos capturadas
+    let fotosCapturadasArray = [];
+    
+    // Variáveis da webcam
+    let webcamStream = null;
+    let webcamVideo = null;
+    let webcamCanvas = null;
+    let webcamContext = null;
+    let fotoCapturada = null;
+
+    function abrirCamera() {
+      if (fotosCapturadasArray.length >= 4) {
+        alert('⚠️ Limite máximo de 4 imagens atingido!\n\nRemova uma imagem existente antes de adicionar uma nova.');
+        return;
+      }
+      document.getElementById('camera-input').click();
+    }
+
+    async function abrirWebcam() {
+      if (fotosCapturadasArray.length >= 4) {
+        alert('⚠️ Limite máximo de 4 imagens atingido!\n\nRemova uma imagem existente antes de adicionar uma nova.');
+        return;
+      }
+      
+      const modal = document.getElementById('webcam-modal');
+      const video = document.getElementById('webcam-video');
+      const canvas = document.getElementById('webcam-canvas');
+      const status = document.getElementById('webcam-status');
+      
+      webcamVideo = video;
+      webcamCanvas = canvas;
+      webcamContext = canvas.getContext('2d');
+      
+      modal.classList.add('show');
+      
+      try {
+        status.textContent = 'Solicitando acesso à câmera...';
+        
+        const constraints = {
+          video: {
+            width: { ideal: 640 },
+            height: { ideal: 480 },
+            facingMode: 'user'
+          },
+          audio: false
+        };
+        
+        webcamStream = await navigator.mediaDevices.getUserMedia(constraints);
+        video.srcObject = webcamStream;
+        
+        video.onloadedmetadata = () => {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          status.textContent = '✅ Câmera ativa! Clique em "Capturar Foto" quando estiver pronto.';
+          document.getElementById('btn-capture').style.display = 'inline-block';
+        };
+        
+      } catch (error) {
+        console.error('Erro ao acessar webcam:', error);
+        let mensagemErro = 'Erro ao acessar a câmera.';
+        
+        if (error.name === 'NotAllowedError') {
+          mensagemErro = '❌ Acesso à câmera negado. Permita o acesso nas configurações do navegador.';
+        } else if (error.name === 'NotFoundError') {
+          mensagemErro = '❌ Nenhuma câmera encontrada no dispositivo.';
+        } else if (error.name === 'NotSupportedError') {
+          mensagemErro = '❌ Câmera não suportada por este navegador.';
+        }
+        
+        status.textContent = mensagemErro;
+        alert(mensagemErro + '\n\nTente usar a opção "Galeria" para selecionar uma imagem.');
+      }
+    }
+
+    function capturarFoto() {
+      if (!webcamVideo || !webcamCanvas) return;
+      
+      webcamContext.drawImage(webcamVideo, 0, 0, webcamCanvas.width, webcamCanvas.height);
+      
+      webcamVideo.style.display = 'none';
+      webcamCanvas.style.display = 'block';
+      
+      document.getElementById('btn-capture').style.display = 'none';
+      document.getElementById('btn-retake').style.display = 'inline-block';
+      document.getElementById('btn-save').style.display = 'inline-block';
+      document.getElementById('webcam-status').textContent = '📷 Foto capturada! Salvar ou refazer?';
+      
+      fotoCapturada = webcamCanvas.toDataURL('image/jpeg', 0.8);
+    }
+
+    function refazerFoto() {
+      webcamVideo.style.display = 'block';
+      webcamCanvas.style.display = 'none';
+      
+      document.getElementById('btn-capture').style.display = 'inline-block';
+      document.getElementById('btn-retake').style.display = 'none';
+      document.getElementById('btn-save').style.display = 'none';
+      document.getElementById('webcam-status').textContent = '✅ Câmera ativa! Clique em "Capturar Foto" quando estiver pronto.';
+      
+      fotoCapturada = null;
+    }
+
+    function salvarFotoCapturada() {
+      if (!fotoCapturada) return;
+      
+      if (fotosCapturadasArray.length >= 4) {
+        alert('⚠️ Limite máximo de 4 imagens atingido!\n\nRemova uma imagem existente antes de adicionar uma nova.');
+        fecharWebcam();
+        return;
+      }
+      
+      const imagemWebcam = new Image();
+      imagemWebcam.onload = function() {
+        const imagemRedimensionada = redimensionarImagem(imagemWebcam, 300, 300);
+        
+        const timestamp = Date.now();
+        const fotoObj = {
+          nome: `webcam_foto_${timestamp}.jpg`,
+          data: imagemRedimensionada,
+          tamanho: Math.round(imagemRedimensionada.length * 0.75),
+          tipo: 'image/jpeg',
+          dimensoes: '300x300px'
+        };
+        
+        fotosCapturadasArray.push(fotoObj);
+        
+        atualizarPreview();
+        atualizarContador();
+        
+        console.log(`Foto da webcam adicionada e redimensionada: ${fotoObj.nome}, Total: ${fotosCapturadasArray.length}`);
+        
+        fecharWebcam();
+        
+        alert('✅ Foto capturada, redimensionada e salva com sucesso!');
+      };
+      imagemWebcam.src = fotoCapturada;
+    }
+
+    function fecharWebcam() {
+      const modal = document.getElementById('webcam-modal');
+      
+      if (webcamStream) {
+        webcamStream.getTracks().forEach(track => track.stop());
+        webcamStream = null;
+      }
+      
+      webcamVideo.style.display = 'block';
+      webcamCanvas.style.display = 'none';
+      document.getElementById('btn-capture').style.display = 'inline-block';
+      document.getElementById('btn-retake').style.display = 'none';
+      document.getElementById('btn-save').style.display = 'none';
+      document.getElementById('webcam-status').textContent = 'Inicializando câmera...';
+      
+      modal.classList.remove('show');
+      fotoCapturada = null;
+    }
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('webcam-modal');
+      if (event.target === modal) {
+        fecharWebcam();
+      }
+    }
+
+    function selecionarArquivos() {
+      if (fotosCapturadasArray.length >= 4) {
+        alert('⚠️ Limite máximo de 4 imagens atingido!\n\nRemova uma imagem existente antes de adicionar uma nova.');
+        return;
+      }
+      
+      const input = document.getElementById('camera-input');
+      input.removeAttribute('capture');
+      input.click();
+      setTimeout(() => {
+        input.setAttribute('capture', 'environment');
+      }, 100);
+    }
+
+    document.getElementById('camera-input').addEventListener('change', function(e) {
+      const files = Array.from(e.target.files);
+      
+      if (files.length === 0) return;
+      
+      files.forEach(file => {
+        if (file.type.startsWith('image/')) {
+          processarImagem(file);
+        }
+      });
+      
+      e.target.value = '';
+    });
+
+    function processarImagem(file) {
+      if (fotosCapturadasArray.length >= 4) {
+        alert('⚠️ Limite máximo de 4 imagens atingido!\n\nRemova uma imagem existente antes de adicionar uma nova.');
+        return;
+      }
+      
+      const reader = new FileReader();
+      
+      reader.onload = function(e) {
+        const imagemOriginal = new Image();
+        imagemOriginal.onload = function() {
+          const imagemRedimensionada = redimensionarImagem(imagemOriginal, 300, 300);
+          
+          fotosCapturadasArray.push({
+            nome: file.name || `foto_${Date.now()}.jpg`,
+            data: imagemRedimensionada,
+            tamanho: Math.round(imagemRedimensionada.length * 0.75),
+            tipo: file.type,
+            dimensoes: '300x300px'
+          });
+          
+          atualizarPreview();
+          atualizarContador();
+          
+          console.log(`Foto adicionada e redimensionada: ${file.name}, Total: ${fotosCapturadasArray.length}`);
+        };
+        imagemOriginal.src = e.target.result;
+      };
+      
+      reader.readAsDataURL(file);
+    }
+
+    function redimensionarImagem(imagemOriginal, largura, altura) {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      
+      canvas.width = largura;
+      canvas.height = altura;
+      
+      const aspectoOriginal = imagemOriginal.width / imagemOriginal.height;
+      let novaLargura, novaAltura, offsetX = 0, offsetY = 0;
+      
+      if (aspectoOriginal > 1) {
+        novaAltura = altura;
+        novaLargura = altura * aspectoOriginal;
+        offsetX = (largura - novaLargura) / 2;
+      } else {
+        novaLargura = largura;
+        novaAltura = largura / aspectoOriginal;
+        offsetY = (altura - novaAltura) / 2;
+      }
+      
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, largura, altura);
+      
+      ctx.drawImage(imagemOriginal, offsetX, offsetY, novaLargura, novaAltura);
+      
+      return canvas.toDataURL('image/jpeg', 0.8);
+    }
+
+    function atualizarPreview() {
+      const container = document.getElementById('preview-container');
+      container.innerHTML = '';
+      
+      fotosCapturadasArray.forEach((foto, index) => {
+        const previewItem = document.createElement('div');
+        previewItem.className = 'preview-item';
+        
+        previewItem.innerHTML = `
+          <img src="${foto.data}" alt="Foto ${index + 1}" loading="lazy">
+          <button type="button" class="remove-photo" onclick="removerFoto(${index})" title="Remover foto">
+            ✕
+          </button>
+        `;
+        
+        container.appendChild(previewItem);
+      });
+    }
+
+    function removerFoto(index) {
+      fotosCapturadasArray.splice(index, 1);
+      atualizarPreview();
+      atualizarContador();
+      console.log(`Foto removida. Total restante: ${fotosCapturadasArray.length}`);
+    }
+
+    function atualizarContador() {
+      const contador = document.getElementById('photo-count');
+      const total = fotosCapturadasArray.length;
+      
+      if (total === 0) {
+        contador.textContent = '';
+      } else if (total === 1) {
+        contador.textContent = '📷 1 foto capturada (máx. 4) - 300x300px';
+      } else {
+        contador.textContent = `📷 ${total} fotos capturadas (máx. 4) - 300x300px`;
+      }
+      
+      if (total >= 4) {
+        contador.style.color = '#dc3545';
+        contador.style.fontWeight = 'bold';
+      } else if (total >= 3) {
+        contador.style.color = '#ffc107';
+        contador.style.fontWeight = 'bold';
+      } else {
+        contador.style.color = '#6c757d';
+        contador.style.fontWeight = 'normal';
+      }
+    }
+
+    function obterFotosParaPDF() {
+      return fotosCapturadasArray.map(foto => ({
+        nome: foto.nome,
+        data: foto.data
+      }));
+    }
+
+    // Submit do formulário
+    document.getElementById('creditForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      if (!validarFormulario()) return;
+      
+      const dados = obterDadosFormulario();
+      const imagemAssinatura = canvas.toDataURL('image/png', 1.0);
+      document.getElementById('assinatura').value = imagemAssinatura;
+      
+      console.log('=== PROPOSTA ENVIADA ===');
+      console.log('Dados da proposta:', dados);
+      console.log('Observações:', dados.observacoes_importantes);
+      console.log('Fotos anexadas:', dados.fotos ? dados.fotos.length : 0);
+      console.log('Assinatura:', imagemAssinatura ? 'SIM' : 'NÃO');
+      console.log('========================');
+      
+      const totalFotos = dados.fotos ? dados.fotos.length : 0;
+      alert(`✅ Proposta enviada com sucesso!\n\n📋 Dados registrados:\n• Informações do cliente ✓\n• Dados do projeto ✓\n• Observações importantes ✓\n• Documentos anexados: ${totalFotos} foto(s) ✓\n• Assinatura digital ✓\n\nSua proposta será processada pela TS Pisos!`);
+    });
+  </script>
+</body>
+</html>
