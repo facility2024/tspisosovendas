@@ -18,11 +18,11 @@
       align-items: flex-start;
     }
     .container {
-      max-width: 800px;
-      width: 100%;
+      max-width: 1200px;
+      width: 95%;
       margin: 0 auto;
       background: rgba(255, 255, 255, 0.95);
-      padding: 20px;
+      padding: 30px;
       border-radius: 20px;
       box-shadow: 
         0 20px 60px rgba(0, 0, 0, 0.3),
@@ -69,11 +69,20 @@
       margin-bottom: 20px;
     }
     .form-row {
-      display: flex;
-      gap: 15px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      align-items: end;
     }
     .form-col {
-      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .form-row-triple {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      align-items: end;
     }
     label {
       display: block;
@@ -127,10 +136,10 @@
       line-height: 1.5;
     }
     .buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 30px;
     }
     button {
       padding: 12px 20px;
@@ -554,20 +563,20 @@
       line-height: 1.6;
     }
     .photo-controls {
-      display: flex;
-      gap: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 15px;
       margin: 15px 0;
-      flex-wrap: wrap;
     }
     .btn-camera, .btn-gallery {
       padding: 12px 20px;
       border: none;
-      border-radius: 5px;
+      border-radius: 8px;
       font-size: 14px;
       cursor: pointer;
-      transition: background-color 0.3s;
-      flex: 1;
-      min-width: 140px;
+      transition: all 0.3s ease;
+      width: 100%;
+      font-weight: 500;
     }
     .btn-camera {
       background-color: #28a745;
@@ -585,14 +594,14 @@
     }
     .preview-container {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-      gap: 10px;
-      margin-top: 15px;
-      max-height: 300px;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+      max-height: 400px;
       overflow-y: auto;
       border: 1px solid #ddd;
-      border-radius: 5px;
-      padding: 10px;
+      border-radius: 10px;
+      padding: 20px;
       background: #fafafa;
     }
     .preview-item {
@@ -822,7 +831,48 @@
       }
     }
     
-    /* Responsividade */
+    /* Responsividade para Desktop Grande */
+    @media (min-width: 1400px) {
+      .container {
+        max-width: 1400px;
+        padding: 40px;
+      }
+      .form-row-triple {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .buttons {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    
+    /* Responsividade para Desktop Médio */
+    @media (min-width: 1200px) and (max-width: 1399px) {
+      .container {
+        max-width: 1200px;
+      }
+      .form-row-triple {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    
+    /* Responsividade para Tablet */
+    @media (min-width: 769px) and (max-width: 1199px) {
+      .container {
+        max-width: 90%;
+        padding: 25px;
+      }
+      .form-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .form-row-triple {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .buttons {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    /* Responsividade Mobile */
     @media (max-width: 768px) {
       body {
         padding: 10px;
@@ -880,10 +930,7 @@
         padding: 15px;
       }
       .photo-controls {
-        flex-direction: column;
-      }
-      .btn-camera, .btn-gallery {
-        min-width: 100%;
+        grid-template-columns: 1fr;
       }
       .preview-container {
         grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
@@ -904,16 +951,12 @@
         width: 100%;
         margin-bottom: 8px;
       }
-      .form-row {
-        flex-direction: column;
-        gap: 0;
+      .form-row, .form-row-triple {
+        grid-template-columns: 1fr;
+        gap: 15px;
       }
       .buttons {
-        flex-direction: column;
-      }
-      button {
-        width: 100%;
-        margin-bottom: 10px;
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -959,7 +1002,7 @@
         </div>
       </div>
 
-      <div class="form-row">
+      <div class="form-row-triple">
         <div class="form-col">
           <label>Estado <span class="required">*</span></label>
           <select name="estado" required>
@@ -997,9 +1040,6 @@
           <label>Data da Proposta <span class="required">*</span></label>
           <input type="date" name="data_proposta" required />
         </div>
-      </div>
-
-      <div class="form-row">
         <div class="form-col">
           <label>Tipo do Imóvel <span class="required">*</span></label>
           <select name="tipo_imovel" required>
@@ -1015,6 +1055,9 @@
             <option value="Outro">Outro</option>
           </select>
         </div>
+      </div>
+
+      <div class="form-row">
         <div class="form-col">
           <label>Medidas em Metros Quadrados (m²) <span class="required">*</span></label>
           <input type="text" name="medidas" placeholder="Ex: 50m² ou 15x10m" required />
